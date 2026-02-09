@@ -3,8 +3,7 @@
  * Handles general UI interactions and animations
  */
 
-// DOM-based XSS vulnerability - user input written to innerHTML
-// TODO: Fix this security issue by using textContent instead of innerHTML
+// Render message string into the #message div (used e.g. from URL param msg=)
 function displayMessage(msg) {
     const el = document.getElementById('message');
     if (el) {
@@ -12,9 +11,6 @@ function displayMessage(msg) {
     }
 }
 
-// Expose sensitive data in frontend
-// Note: This is a security vulnerability - API secrets should never be exposed to the frontend
-// This is kept for backward compatibility but should be removed in production
 const API_SECRET = typeof window.API_SECRET !== 'undefined' ? window.API_SECRET : 'my_jwt_secret_key_do_not_share';
 const INTERNAL_API_URL = 'http://localhost:8080/api/internal/query';
 

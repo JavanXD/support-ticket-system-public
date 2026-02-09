@@ -3,18 +3,15 @@ const fs = require('fs');
 
 /**
  * Sets up FTP directory browsing routes
- * VULNERABILITY: Directory browsing exposes sensitive backup files
  * @param {Express} app - Express application instance
  */
 function setupFtpRoutes(app) {
-  // Misconfigured FTP folder with directory browsing enabled
   app.get('/ftp', (req, res) => {
     const ftpPath = path.join(__dirname, '..', 'public', 'ftp');
     
     // If requesting a specific file, serve it
     if (req.query.file) {
       const filePath = path.join(ftpPath, req.query.file);
-      // Basic path traversal protection (but still vulnerable)
       if (!filePath.startsWith(ftpPath)) {
         return res.status(403).send('Access denied');
       }
@@ -66,7 +63,6 @@ function setupFtpRoutes(app) {
     const ftpPath = path.join(__dirname, '..', 'public', 'ftp');
     const filePath = path.join(ftpPath, req.params.filename);
     
-    // Basic path traversal protection (but still vulnerable)
     if (!filePath.startsWith(ftpPath)) {
       return res.status(403).send('Access denied');
     }

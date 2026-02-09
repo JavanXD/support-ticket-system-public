@@ -27,7 +27,7 @@ This directory contains utility scripts for managing the support ticket system.
   ```bash
   node scripts/fix-passwords.js
   ```
-  Useful after password reset attack tests change passwords.
+  Useful when restoring default passwords after password resets.
 
 - **`fix-corruption.js`** - Detect and fix database corruption
   ```bash

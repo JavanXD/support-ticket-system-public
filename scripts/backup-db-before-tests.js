@@ -2,8 +2,8 @@
 /**
  * Backup Database Before Tests
  * 
- * This script creates a backup of the database before running attack tests.
- * It can be used as a pre-test hook or run manually.
+ * Creates a backup of the database before running the test suite.
+ * Can be used as a pre-test hook or run manually.
  * 
  * Usage:
  *   node scripts/backup-db-before-tests.js
@@ -19,7 +19,7 @@ const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'ticke
 const BACKUP_PATH = DB_PATH + '.backup';
 
 console.log('='.repeat(60));
-console.log('Database Backup Script for Attack Tests');
+console.log('Database Backup Script');
 console.log('='.repeat(60));
 
 // Check if database exists
@@ -54,7 +54,7 @@ try {
   console.log(`  Backup size: ${(stats.size / 1024).toFixed(2)} KB`);
   console.log(`  Backup time: ${new Date(stats.mtime).toLocaleString()}`);
   console.log('');
-  console.log('You can now run attack tests safely.');
+  console.log('You can now run tests.');
   console.log('To restore the database after tests, use:');
   console.log('  curl -X POST http://localhost:8080/admin/db/restore');
   console.log('  (requires admin login)');

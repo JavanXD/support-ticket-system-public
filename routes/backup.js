@@ -3,8 +3,8 @@ const fs = require('fs');
 const { execSync } = require('child_process');
 
 /**
- * Creates backup.zip file if it doesn't exist (for V-20 vulnerability test)
- * This creates a zip file containing a password.txt file with sensitive data
+ * Create backup.zip in public/ if it does not exist (contains password.txt).
+ * Uses system zip when available, otherwise writes a minimal zip manually.
  */
 function createBackupZip() {
   const backupZipPath = path.join(__dirname, '..', 'public', 'backup.zip');
@@ -138,7 +138,7 @@ function createBackupZip() {
     }
   } catch (error) {
     console.warn('⚠️  Could not create backup.zip file:', error.message);
-    console.warn('   The V-20 vulnerability test may fail if backup.zip is not accessible');
+    console.warn('   backup.zip may not be accessible');
   }
 }
 

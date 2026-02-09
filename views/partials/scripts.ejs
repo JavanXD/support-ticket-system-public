@@ -1,7 +1,6 @@
 <script>
     // Expose API_SECRET from server-side (for backward compatibility)
-    // Note: This is a security vulnerability - API secrets should never be exposed to the frontend
-    // This is kept for backward compatibility but should be removed in production
+    // Expose API_SECRET for legacy client-side API calls
     window.API_SECRET = '<%= typeof process !== 'undefined' && process.env ? process.env.JWT_SECRET : "my_jwt_secret_key_do_not_share" %>';
 </script>
 <script src="/static/js/main.js"></script>

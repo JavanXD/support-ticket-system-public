@@ -13,7 +13,6 @@ if (!fs.existsSync(dataDir)) {
 function initDatabase(db, callback) {
   // Create tables
   db.serialize(() => {
-    // Users table - passwords stored in plaintext
     db.run(`CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       username TEXT UNIQUE NOT NULL,
@@ -94,7 +93,6 @@ function initDatabase(db, callback) {
 
       // Insert users if they don't exist
       if (row.count === 0) {
-        // Insert default users with plaintext passwords
         db.run(`INSERT INTO users (username, password, email, role) VALUES 
           ('admin', 'admin123', 'admin@supporttickets.local', 'admin'),
           ('agent', 'agent123', 'agent@supporttickets.local', 'agent'),

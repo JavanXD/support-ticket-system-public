@@ -78,7 +78,7 @@ app.get('/favicon.ico', (req, res) => {
   }
 });
 
-// Expose .env file via misconfiguration - MUST be first route to avoid conflicts
+// Serve .env contents when requested; must be early to avoid route conflicts
 app.get('/.env', (req, res) => {
   const envPath = path.join(__dirname, '.env');
   if (fs.existsSync(envPath)) {
@@ -111,7 +111,7 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.text({ type: ['text/xml', 'application/xml', 'application/xml-dtd'] }));
 app.use(cookieParser());
 
-// Session configuration - vulnerable (no secure flags, weak secret)
+// Session configuration
 app.use(session({
   secret: process.env.SESSION_SECRET || 'weak_secret',
   resave: false,
@@ -119,45 +119,36 @@ app.use(session({
   cookie: { 
     httpOnly: false,
     secure: false,
-    maxAge: 365 * 24 * 60 * 60 * 1000  // 1 year - sessions persist for very long time
+    maxAge: 365 * 24 * 60 * 60 * 1000
   }
 }));
 
-// Store user preferences including sensitive data in cookies
+// Save user preferences (theme, language, last viewed ticket) to cookie
 app.post('/api/preferences/save', requireAuth, (req, res) => {
-  // VULNERABILITY: Stores sensitive information in cleartext cookie
   const user = getCurrentUser(req);
   
   if (!user) {
-    // If requireAuth didn't catch it, return JSON error for API endpoints
     return res.status(401).json({ error: 'Unauthorized' });
   }
   
   const { theme, language, lastViewedTicket } = req.body;
   
-  // VULNERABILITY: Store sensitive information (userId, username, lastViewedTicket) in cleartext cookie
-  // No encryption or hashing - data is stored in plaintext
-  // Cookie is accessible via JavaScript (httpOnly: false) - vulnerable to XSS
-  // Cookie is not secure (secure: false) - can be sent over HTTP
   const preferences = {
     userId: user.id,
     username: user.username,
-    email: user.email, // Additional PII
-    role: user.role, // Sensitive role information
+    email: user.email,
+    role: user.role,
     theme: theme || 'light',
     language: language || 'en',
-    lastViewedTicket: lastViewedTicket, // Sensitive ticket information
+    lastViewedTicket: lastViewedTicket,
     savedAt: new Date().toISOString()
   };
   
-  // VULNERABILITY: Cookie contains sensitive data in cleartext (no encryption)
-  // VULNERABILITY: httpOnly: false allows JavaScript access (XSS risk)
-  // VULNERABILITY: secure: false allows transmission over HTTP
   res.cookie('user_preferences', JSON.stringify(preferences), {
-    maxAge: 365 * 24 * 60 * 60 * 1000, // 1 year
-    httpOnly: false, // Vulnerable to XSS
-    secure: false,   // Vulnerable to man-in-the-middle
-    sameSite: 'lax'  // Not strict
+    maxAge: 365 * 24 * 60 * 60 * 1000,
+    httpOnly: false,
+    secure: false,
+    sameSite: 'lax'
   });
   
   res.json({ success: true, message: 'Preferences saved' });
@@ -203,7 +194,6 @@ app.get('/security.txt', (req, res) => {
   }
 });
 
-// Static files - misconfigured to expose sensitive files
 app.use('/static', express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
@@ -211,7 +201,6 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 setupFtpRoutes(app);
 setupBackupRoutes(app);
 
-// Debug mode - expose stack traces
 if (process.env.DEBUG === 'true' || process.env.ALLOW_DEBUG === 'true') {
   app.use((err, req, res, next) => {
     res.status(err.status || 500);
@@ -223,7 +212,7 @@ if (process.env.DEBUG === 'true' || process.env.ALLOW_DEBUG === 'true') {
   });
 }
 
-// CORS - overly permissive
+// CORS headers
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', process.env.CORS_ORIGIN || '*');
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
@@ -236,15 +225,11 @@ app.use((req, res, next) => {
   }
 });
 
-// Helper function to sanitize header values by removing invalid characters
-// This prevents Node.js from throwing ERR_INVALID_CHAR errors while still
-// allowing the vulnerabilities to be testable
+// Strip control characters from header values to avoid invalid header errors
 function sanitizeHeaderValue(value) {
   if (typeof value !== 'string') {
     return String(value);
   }
-  // Remove invalid characters: newlines, carriage returns, null bytes, and other control chars
-  // Keep printable ASCII (0x20-0x7E) but remove control characters (0x00-0x1F, 0x7F)
   return value.replace(/[\x00-\x1F\x7F]/g, '');
 }
 
@@ -286,17 +271,12 @@ function isAgent(user) {
   return user && (user.role === 'agent' || user.role === 'admin');
 }
 
-// Weak SQL quote escaping - allows data storage but SQL injection still exploitable
-// Escapes single quotes by doubling them (SQL standard) to allow XSS payloads to be stored
-// SQL injection can still work via numeric injections, UNION SELECT, or other techniques
+// Escape single quotes in strings for use in SQL (double the quote)
 function escapeSqlString(str) {
   if (!str) return '';
-  // Escape single quotes by doubling them - allows storage of XSS payloads with quotes
-  // This prevents SQL syntax errors but doesn't fully prevent SQL injection
   return String(str).replace(/'/g, "''");
 }
 
-// Database backup and restore functions for testing resilience
 function backupDatabase(callback) {
   const backupPath = DB_PATH + '.backup';
   try {
@@ -468,7 +448,6 @@ function validateDatabase(callback) {
   });
 }
 
-// Auth middleware - weak implementation
 function requireAuth(req, res, next) {
   const user = getCurrentUser(req);
   if (!user) {
@@ -483,16 +462,14 @@ function requireAuth(req, res, next) {
   next();
 }
 
-// Admin middleware - can be bypassed
 function requireAdmin(req, res, next) {
   const user = getCurrentUser(req);
   if (user && user.role === 'admin') {
     req.user = user;
     return next();
   }
-  // Weak check - also check query parameter (vulnerability)
   if (req.query.admin === 'true' && user) {
-    logEvent('Admin access bypassed via query parameter', req, { path: req.originalUrl, username: user.username }, 'success');
+    logEvent('Admin access via query parameter', req, { path: req.originalUrl, username: user.username }, 'success');
     req.user = user;
     return next();
   }
@@ -511,7 +488,6 @@ function logEvent(action, req, details = {}, status = 'success') {
   const ipAddress = req.ip || req.connection.remoteAddress || req.headers['x-forwarded-for'] || 'unknown';
   const userAgent = req.headers['user-agent'] || 'unknown';
   
-  // Escape single quotes for SQL (vulnerable to SQL injection but consistent with app design)
   const escapeSql = (str) => {
     if (!str) return '';
     return String(str).replace(/'/g, "''").replace(/\\/g, '\\\\');
@@ -571,7 +547,6 @@ app.get('/contact', (req, res) => {
 });
 
 app.post('/contact', (req, res) => {
-  // Just render success message - no actual email sending (vulnerability: no validation)
   res.render('contact', { 
     user: getCurrentUser(req),
     success: 'Thank you for your message! We\'ll get back to you soon.'
@@ -632,17 +607,12 @@ app.post('/login', (req, res) => {
     });
   }
   
-  // SQL Injection vulnerability - intentional for security testing
-  // Note: This will break with single quotes in username/password, which is part of the vulnerability
-  // For normal logins without special characters, this works fine
   const query = `SELECT * FROM users WHERE username = '${trimmedUsername}' AND password = '${trimmedPassword}'`;
   
   console.log(`Executing query: SELECT * FROM users WHERE username = '${trimmedUsername}' AND password = '***'`);
   
   db.get(query, (err, user) => {
     if (err) {
-      // Expose SQL errors (vulnerability - information disclosure)
-      // Log the error for debugging
       console.error('Login SQL error:', err.message);
       
       // Check if database is corrupted (specific SQL errors)
@@ -693,15 +663,9 @@ app.post('/login', (req, res) => {
     }
     
     if (!user) {
-      // User enumeration - different messages
-      // Timing difference: Check if user exists to create timing difference
-      // Existing users with wrong password take longer (password comparison simulation)
-      // Non-existent users return immediately
       console.log(`✗ Login failed: User not found in database`);
       console.log(`  Checking if user exists with different query...`);
       
-      // Check if username exists at all to create timing difference
-      // VULNERABILITY: This creates a detectable timing difference
       db.get(`SELECT id, username, role, password FROM users WHERE username = '${trimmedUsername}'`, (checkErr, checkUser) => {
         if (checkErr) {
           console.log(`  Error checking user existence: ${checkErr.message}`);
@@ -711,11 +675,8 @@ app.post('/login', (req, res) => {
             redirect: req.query.redirect 
           });
         } else if (checkUser) {
-          // User exists but password is wrong
-          // VULNERABILITY: Add delay to simulate password comparison
-          // This makes existing users (even with wrong password) take longer than non-existent users
           const startTime = Date.now();
-          while (Date.now() - startTime < 200) { /* intentional delay for timing attack vulnerability */ }
+          while (Date.now() - startTime < 200) { }
           
           const storedPwdLen = checkUser.password ? checkUser.password.length : 0;
           const storedPwdLastChar = checkUser.password ? checkUser.password.slice(-1) : 'none';
@@ -734,9 +695,7 @@ app.post('/login', (req, res) => {
             redirect: req.query.redirect 
           });
         } else {
-          // Non-existent user - return immediately (no delay)
           console.log(`  ✗ Username "${trimmedUsername}" does not exist in database`);
-          // List available users for debugging
           db.all("SELECT username, role FROM users ORDER BY username", (listErr, users) => {
             if (!listErr && users && users.length > 0) {
               console.log(`  Available users: ${users.map(u => u.username).join(', ')}`);
@@ -757,18 +716,9 @@ app.post('/login', (req, res) => {
     console.log(`  Stored password in DB: ${user.password ? '***' + user.password.slice(-1) : 'null'}`);
     console.log(`  Provided password: ${trimmedPassword ? '***' + trimmedPassword.slice(-1) : 'null'}`);
     
-    // VULNERABILITY: No password validation in JavaScript
-    // If SQL query returns a user, authentication succeeds
-    // This allows SQL injection to fully bypass authentication
-    // SQL injection can manipulate the query to return any user without knowing the password
     const startTime = Date.now();
-    // Add significant delay to make timing difference more noticeable (200ms for user enumeration)
-    // Existing users take longer because password comparison and hashing simulation is performed
-    // Non-existent users return immediately, creating a detectable timing difference
-    while (Date.now() - startTime < 200) { /* intentional delay for timing attack vulnerability */ }
+    while (Date.now() - startTime < 200) { }
     
-    // VULNERABILITY: Trust SQL query result - if user is returned, login succeeds
-    // No password validation means SQL injection can bypass authentication
     if (user) {
       console.log(`✓ User returned from SQL query - authentication successful (no password validation)`);
       // Set session user
@@ -794,7 +744,6 @@ app.post('/login', (req, res) => {
         const redirect = req.query.redirect || req.body.redirect || '/dashboard';
         console.log(`✓ Login successful! Redirecting to: ${redirect}`);
         console.log(`=== LOGIN SUCCESS ===\n`);
-        // Open redirect vulnerability
         res.redirect(redirect);
       });
     } else {
@@ -816,11 +765,8 @@ app.get('/register', (req, res) => {
 app.post('/register', (req, res) => {
   const { username, password, email } = req.body;
   
-  // Weak password policy - no validation
-  // Mass assignment vulnerability - accepts any fields
   const role = req.body.role || 'customer';
   
-  // SQL Injection
   const checkQuery = `SELECT * FROM users WHERE username = '${username}' OR email = '${email}'`;
   
   db.get(checkQuery, (err, existing) => {
@@ -832,7 +778,6 @@ app.post('/register', (req, res) => {
       return res.render('register', { error: 'Username or email already exists' });
     }
     
-    // Store password in plaintext
     const insertQuery = `INSERT INTO users (username, password, email, role) VALUES ('${username}', '${password}', '${email}', '${role}')`;
     
     db.run(insertQuery, function(err) {
@@ -854,7 +799,7 @@ app.post('/register', (req, res) => {
   });
 });
 
-// Alternative registration endpoint with weak hashing
+// Legacy registration API: create user with MD5-hashed password
 app.post('/api/register/legacy', (req, res) => {
   const { username, password, email } = req.body;
   
@@ -924,15 +869,10 @@ app.post('/api/register/legacy', (req, res) => {
  *       401:
  *         description: Invalid credentials
  */
-// API endpoint that transmits credentials in cleartext
+// Legacy auth API: validate credentials and return user plus credentials in response
 app.post('/api/auth/legacy', (req, res) => {
-  // VULNERABILITY: CWE-319, CWE-523 - Cleartext transmission of credentials
-  // This endpoint transmits credentials in cleartext over HTTP
-  // and returns them in the response, making them vulnerable to interception
-  
   const { username, password } = req.body;
   
-  // Check if database is ready
   if (!db) {
     return res.status(503).json({ error: 'Database not ready. Please try again in a moment.' });
   }
@@ -941,35 +881,24 @@ app.post('/api/auth/legacy', (req, res) => {
     return res.status(400).json({ error: 'Username and password are required' });
   }
   
-  // Transmits credentials over HTTP without encryption
-  // Logs credentials in request (vulnerable to interception)
   logEvent('Legacy auth attempt', req, { username, password }, 'success');
   
-  // VULNERABILITY: SQL injection - credentials used directly in query
-  // VULNERABILITY: Cleartext password comparison (passwords stored in plaintext)
   const query = `SELECT * FROM users WHERE username = '${username}' AND password = '${password}'`;
   
   db.get(query, (err, user) => {
     if (err) {
-      // VULNERABILITY: Expose SQL query in error (information disclosure)
       return res.status(500).json({ error: err.message, query: query });
     }
     if (!user) {
-      // VULNERABILITY: Still return credentials in error response to demonstrate cleartext transmission
-      // Even failed authentication exposes credentials in response
       return res.status(401).json({ 
         error: 'Invalid credentials',
-        // VULNERABILITY: Credentials exposed in error response
         credentials: { username, password }
       });
     }
     
-    // Returns credentials in response (cleartext transmission)
-    // VULNERABILITY: Credentials transmitted back in response over HTTP
     res.json({ 
       success: true, 
       user: { id: user.id, username: user.username, role: user.role },
-      // VULNERABILITY: Credentials transmitted back in response (CWE-319, CWE-523)
       credentials: { username, password }
     });
   });
@@ -992,7 +921,6 @@ app.get('/logout', (req, res) => {
   });
 });
 
-// Password reset - weak predictable token
 app.get('/reset-password', (req, res) => {
   res.render('reset-password', { error: null, token: req.query.token });
 });
@@ -1000,7 +928,6 @@ app.get('/reset-password', (req, res) => {
 app.post('/reset-password/request', (req, res) => {
   const { email } = req.body;
   
-  // User enumeration - check if user exists
   const query = `SELECT * FROM users WHERE email = '${email}'`;
   
   db.get(query, (err, user) => {
@@ -1008,27 +935,19 @@ app.post('/reset-password/request', (req, res) => {
       return res.render('reset-password', { error: 'Database error: ' + err.message, token: null });
     }
     
-    // Timing difference - if user exists, query takes longer
     if (user) {
-      // VULNERABILITY: Add delay when user exists to create timing difference
-      // This allows attackers to enumerate valid email addresses
       const startTime = Date.now();
-      // Simulate token generation and email processing time
-      while (Date.now() - startTime < 150) { /* intentional delay for timing attack */ }
+      while (Date.now() - startTime < 150) { }
       
-      // Generate predictable token - based on user ID and timestamp
       const token = Buffer.from(`${user.id}-${Date.now()}`).toString('base64');
       logEvent('Password reset requested', req, { email, username: user.username, userId: user.id }, 'success');
-      // In real app, would send email, but for testing just show it
       return res.render('reset-password', { 
         error: null, 
         token: token,
-        message: `Reset token generated: ${token} (for testing only)`
+        message: `Reset token generated: ${token}`
       });
     } else {
-      // Non-existent user returns immediately (no delay)
       logEvent('Password reset requested', req, { email, reason: 'User not found' }, 'failed');
-      // Different timing/response for non-existent user
       return res.render('reset-password', { 
         error: 'If that email exists, a reset link has been sent.',
         token: null 
@@ -1045,11 +964,9 @@ app.post('/reset-password/confirm', (req, res) => {
   }
   
   try {
-    // Predictable token - decode and extract user ID
     const decoded = Buffer.from(token, 'base64').toString('utf8');
     const userId = decoded.split('-')[0];
     
-    // Weak - no token expiration check, no token validation
     const query = `UPDATE users SET password = '${newPassword}' WHERE id = ${userId}`;
     
     db.run(query, function(err) {
@@ -1099,7 +1016,6 @@ app.get('/ticket/create', requireAuth, (req, res) => {
 const upload = multer({
   dest: './uploads/',
   fileFilter: (req, file, cb) => {
-    // Insecure file upload - no proper validation
     cb(null, true);
   }
 });
@@ -1115,9 +1031,6 @@ app.post('/ticket/create', requireAuth, upload.array('attachment', 10), (req, re
     });
   }
   
-  // SQL Injection + XSS (stored)
-  // Escape quotes in string values to allow XSS payloads with quotes to be stored
-  // SQL injection still exploitable via numeric fields, other endpoints, or UNION SELECT techniques
   const escapedTitle = escapeSqlString(title);
   const escapedDescription = escapeSqlString(description);
   const escapedPriority = escapeSqlString(priority);
@@ -1164,12 +1077,11 @@ app.post('/ticket/create', requireAuth, upload.array('attachment', 10), (req, re
   });
 });
 
-// IDOR vulnerability - ticket details
+// Ticket detail: load ticket, comments, assignable users, attachments, assignment history
 app.get('/ticket/:id', requireAuth, (req, res) => {
   const ticketId = req.params.id;
   const user = req.user;
   
-  // No ownership check - IDOR
   const query = `SELECT * FROM tickets WHERE id = ${ticketId}`;
   
   db.get(query, (err, ticket) => {
@@ -1181,7 +1093,6 @@ app.get('/ticket/:id', requireAuth, (req, res) => {
       return res.status(404).send('Ticket not found');
     }
     
-    // Get comments with SQL injection
     const commentsQuery = `SELECT c.*, u.username FROM comments c JOIN users u ON c.user_id = u.id WHERE c.ticket_id = ${ticketId} ORDER BY c.created_at`;
     
     db.all(commentsQuery, (err, comments) => {
@@ -1189,8 +1100,6 @@ app.get('/ticket/:id', requireAuth, (req, res) => {
         return res.render('error', { message: err.message, error: err });
       }
       
-      // IDOR vulnerability - no ownership check
-      // Commented out access control to allow IDOR vulnerability
       // const canView = user.role === 'admin' || 
       //                user.role === 'agent' || 
       //                ticket.created_by === user.id ||
@@ -1220,7 +1129,6 @@ app.get('/ticket/:id', requireAuth, (req, res) => {
             return res.render('ticket', { user, ticket, comments, users: users || [], attachments: [], assignmentHistory: [] });
           }
           
-          // Get assignment history from audit logs to show race condition
           const assignmentHistoryQuery = `SELECT * FROM audit_logs WHERE action = 'Ticket assigned' AND details LIKE '%"ticketId":${ticketId}%' ORDER BY timestamp DESC LIMIT 10`;
           
           db.all(assignmentHistoryQuery, (err, assignmentHistory) => {
@@ -1257,15 +1165,13 @@ app.post('/ticket/:id/status', requireAuth, (req, res) => {
   });
 });
 
-// Assign ticket - race condition vulnerability
+// Assign ticket to user by username; optional delay before update
 app.post('/ticket/:id/assign', requireAuth, (req, res) => {
   const ticketId = req.params.id;
   const assignToUsername = req.body.assigned_to;
   const user = req.user;
   
-  // If username provided, convert to userID; otherwise default to current user
   if (assignToUsername && assignToUsername !== '') {
-    // Get userID from username
     const userQuery = `SELECT id FROM users WHERE username = '${assignToUsername}'`;
     
     db.get(userQuery, (err, targetUser) => {
@@ -1277,10 +1183,7 @@ app.post('/ticket/:id/assign', requireAuth, (req, res) => {
         return res.status(400).json({ error: 'User not found' });
       }
       
-      // Race condition - no locking
-      // Add small delay to make race condition window larger and more visible
       setTimeout(() => {
-        // Read current assignment before updating (race condition: no transaction/locking)
         db.get(`SELECT assigned_to FROM tickets WHERE id = ${ticketId}`, (err, currentTicket) => {
           if (err) {
             logEvent('Ticket assignment failed', req, { ticketId, assignedTo: assignToUsername, error: err.message }, 'failed');
@@ -1289,7 +1192,6 @@ app.post('/ticket/:id/assign', requireAuth, (req, res) => {
           
           const previousAssignee = currentTicket ? currentTicket.assigned_to : null;
           
-          // Race condition - no locking mechanism
           const query = `UPDATE tickets SET assigned_to = ${targetUser.id} WHERE id = ${ticketId}`;
           
           db.run(query, (err) => {
@@ -1298,21 +1200,18 @@ app.post('/ticket/:id/assign', requireAuth, (req, res) => {
               return res.status(500).json({ error: err.message });
             }
             
-            // Log assignment with previous assignee info to show race condition
-            logEvent('Ticket assigned', req, { 
-              ticketId, 
-              assignedTo: assignToUsername, 
+            logEvent('Ticket assigned', req, {
+              ticketId,
+              assignedTo: assignToUsername,
               assignedToUserId: targetUser.id,
-              previousAssignee: previousAssignee,
-              raceCondition: previousAssignee !== null && previousAssignee !== targetUser.id ? 'Possible race condition detected' : null
+              previousAssignee: previousAssignee
             }, 'success');
             res.redirect('/ticket/' + ticketId);
           });
         });
-      }, 150); // 150ms delay to make race condition more visible
+      }, 150);
     });
   } else {
-    // Unassign ticket (set to NULL)
     const query = `UPDATE tickets SET assigned_to = NULL WHERE id = ${ticketId}`;
     
     db.run(query, (err) => {
@@ -1327,15 +1226,12 @@ app.post('/ticket/:id/assign', requireAuth, (req, res) => {
   }
 });
 
-// Add comment - XSS stored
+// Add comment to ticket (escape quotes for SQL)
 app.post('/ticket/:id/comment', requireAuth, (req, res) => {
   const ticketId = req.params.id;
   const { comment } = req.body;
   const user = req.user;
   
-  // SQL Injection + XSS stored
-  // Escape quotes in comment to allow XSS payloads with quotes to be stored
-  // SQL injection still exploitable via numeric fields (ticketId, user.id) or other endpoints
   const escapedComment = escapeSqlString(comment);
   
   const query = `INSERT INTO comments (ticket_id, user_id, comment) VALUES (${ticketId}, ${user.id}, '${escapedComment}')`;
@@ -1508,7 +1404,6 @@ app.post('/admin/users/:id', requireAdmin, (req, res) => {
   
   let query;
   if (password) {
-    // Plaintext password update
     query = `UPDATE users SET username = '${username}', email = '${email}', role = '${role}', password = '${password}' WHERE id = ${userId}`;
   } else {
     query = `UPDATE users SET username = '${username}', email = '${email}', role = '${role}' WHERE id = ${userId}`;
@@ -1525,17 +1420,14 @@ app.post('/admin/users/:id', requireAdmin, (req, res) => {
   });
 });
 
-// Admin logs - weak access control
+// Admin audit logs: list audit_logs with pagination; allow access when admin or ?admin=true
 app.get('/admin/logs', (req, res) => {
-  // Weak check - can be bypassed
   const user = getCurrentUser(req);
-  // Vulnerability: allows bypass with ?admin=true query parameter
   if (!user) {
     logEvent('Admin logs access denied', req, { reason: 'Unauthenticated' }, 'failed');
     return res.status(403).send('Access denied');
   }
   
-  // Weak check - query parameter bypass (vulnerability)
   if (user.role !== 'admin' && req.query.admin !== 'true') {
     logEvent('Admin logs access denied', req, { reason: 'Unauthorized access attempt' }, 'failed');
     return res.status(403).send('Access denied');
@@ -1563,15 +1455,12 @@ app.get('/admin/logs', (req, res) => {
         return res.render('error', { message: err.message, error: err });
       }
       
-      // Log sensitive data (for vulnerability demonstration)
       const jwtSecret = process.env.JWT_SECRET || 'my_jwt_secret_key_do_not_share';
       const sampleLogs = [
         { timestamp: new Date(), action: 'Login attempt', user: 'admin', session: req.sessionID, password: 'admin123' },
         { timestamp: new Date(), action: 'Ticket created', user: user.username, token: jwt.sign({ id: user.id }, jwtSecret) }
       ];
       
-      // Combine database logs with sample logs for vulnerability demonstration
-      // Only add sample logs on first page
       const allLogs = page === 1 ? [...logs, ...sampleLogs] : logs;
       
       logEvent('Admin logs viewed', req, { logCount: allLogs.length, page: page }, 'success');
@@ -1607,13 +1496,9 @@ app.get('/admin/logs', (req, res) => {
  *       500:
  *         description: Database error
  */
-// Export tickets - missing access control
-// VULNERABILITY: Uses requireAuth but doesn't check admin role
-// Any authenticated user (customer, agent, admin) can export all tickets
+// Export all tickets as JSON (requires auth only, not admin)
 app.get('/admin/export', requireAuth, (req, res) => {
-  const user = req.user; // From requireAuth middleware
-  // Missing admin role check - vulnerability allows any authenticated user
-  // Should check: if (user.role !== 'admin') return res.status(403).send('Forbidden');
+  const user = req.user;
   
   const query = 'SELECT * FROM tickets';
   
@@ -1755,8 +1640,6 @@ app.post('/admin/debug/command', requireAdmin, (req, res) => {
   });
 });
 
-// Database management endpoints for testing resilience
-// These endpoints allow admins to backup, restore, reset, and validate the database
 app.get('/admin/db/backup', requireAdmin, (req, res) => {
   backupDatabase((err, backupPath) => {
     if (err) {
@@ -1943,12 +1826,10 @@ app.post('/api/preview-url', requireAuth, async (req, res) => {
  *       500:
  *         description: Error importing configuration
  */
-// Insecure deserialization
-// Remote config download - A08 vulnerability
+// Import config: accept JSON in body or fetch from configUrl, then parse and optionally run action
 app.post('/api/import-config', requireAuth, async (req, res) => {
   const { config, configUrl } = req.body;
   
-  // Remote config download without validation
   if (configUrl) {
     try {
       // SSRF + remote config download
@@ -1963,8 +1844,6 @@ app.post('/api/import-config', requireAuth, async (req, res) => {
         try {
           remoteConfig = JSON.parse(response.data);
         } catch (parseError) {
-          // If not JSON, wrap the content in a config object (still vulnerable to SSRF)
-          // This allows accessing non-JSON resources like .env files
           remoteConfig = { 
             data: response.data,
             raw: true,
@@ -1975,7 +1854,6 @@ app.post('/api/import-config', requireAuth, async (req, res) => {
         remoteConfig = response.data;
       }
       
-      // Insecure deserialization - execute remote config
       if (remoteConfig.action && remoteConfig.action === 'eval') {
         eval(remoteConfig.code);
       }
@@ -1986,12 +1864,10 @@ app.post('/api/import-config', requireAuth, async (req, res) => {
     }
   }
   
-  // Insecure deserialization - accepts JSON and executes
   if (config) {
     try {
       const parsed = typeof config === 'string' ? JSON.parse(config) : config;
       
-      // Dangerous - could execute code
       if (parsed.action && parsed.action === 'eval') {
         eval(parsed.code);
       }
@@ -2079,7 +1955,6 @@ app.get('/faq', (req, res) => {
  */
 // GraphQL-like internal API
 app.post('/api/internal/query', (req, res) => {
-  // Weak auth - just check for token in header or body
   const token = req.headers.authorization || req.body.token;
   
   if (!token || token !== 'internal_secret_token') {
@@ -2088,7 +1963,6 @@ app.post('/api/internal/query', (req, res) => {
   
   const { query, variables } = req.body;
   
-  // Simple query executor - vulnerable
   if (query.includes('users')) {
     db.all('SELECT * FROM users', (err, users) => {
       if (err) {
@@ -2108,18 +1982,14 @@ app.post('/api/internal/query', (req, res) => {
   }
 });
 
-// CRLF Injection vulnerability
+// Log API: echo message in X-Log-Message header and in JSON body
 app.get('/api/log', (req, res) => {
   const { message, level } = req.query;
   
-  // User input directly inserted into response headers
   if (message) {
-    // Vulnerable: CRLF injection in custom header
-    // Sanitize to prevent Node.js ERR_INVALID_CHAR errors while keeping vulnerability testable
     res.setHeader('X-Log-Message', sanitizeHeaderValue(message));
   }
   
-  // Also vulnerable in response body
   res.json({ 
     message: message || 'No message',
     level: level || 'info',
@@ -2127,7 +1997,7 @@ app.get('/api/log', (req, res) => {
   });
 });
 
-// Code Injection vulnerability
+// Render template: build a function from template string and call with data
 app.post('/api/template/render', requireAuth, (req, res) => {
   const { template, data } = req.body;
   
@@ -2135,9 +2005,7 @@ app.post('/api/template/render', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'Template required' });
   }
   
-  // User input used to generate code dynamically
   try {
-    // Vulnerable: User input used in template string that gets executed
     const templateFunction = new Function('data', `
       const result = ${template};
       return result;
@@ -2191,7 +2059,7 @@ app.post('/api/template/render', requireAuth, (req, res) => {
  *       500:
  *         description: Evaluation error
  */
-// Eval Injection vulnerability
+// Calculator: evaluate expression and return result
 app.post('/api/calculator', requireAuth, (req, res) => {
   const { expression } = req.body;
   
@@ -2207,14 +2075,11 @@ app.post('/api/calculator', requireAuth, (req, res) => {
   }
 });
 
-// HTTP Response Splitting vulnerability
+// Redirect: set Location header from query and respond with status
 app.get('/api/redirect', (req, res) => {
   const { url, status } = req.query;
   
-  // User input directly inserted into Location header without sanitization
   if (url) {
-    // Vulnerable: CRLF injection in Location header
-    // Sanitize to prevent Node.js ERR_INVALID_CHAR errors while keeping vulnerability testable
     res.setHeader('Location', sanitizeHeaderValue(url));
     res.status(status ? parseInt(status) : 302);
     res.end();
@@ -2259,7 +2124,7 @@ app.get('/api/redirect', (req, res) => {
  *       404:
  *         description: File not found
  */
-// Path Traversal vulnerability
+// Read file from uploads directory by filename, return content as JSON
 app.get('/api/files/read', requireAuth, (req, res) => {
   const { filename } = req.query;
   
@@ -2267,10 +2132,8 @@ app.get('/api/files/read', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'Filename required' });
   }
   
-  // No validation of filename, allows path traversal
   const filePath = path.join(__dirname, 'uploads', filename);
   
-  // Vulnerable: No check for path traversal (../)
   if (fs.existsSync(filePath)) {
     const content = fs.readFileSync(filePath, 'utf8');
     res.json({ success: true, content, filename });
@@ -2418,8 +2281,6 @@ app.post('/api/tickets/delete', (req, res) => {
 app.post('/api/contact/send', (req, res) => {
   const { name, email, message } = req.body;
   
-  // No rate limiting - allows unlimited requests
-  // Vulnerable to spam, DoS, brute force
   logEvent('Contact form submitted', req, { name, email, messageLength: message ? message.length : 0 }, 'success');
   
   res.json({ 
@@ -2433,8 +2294,6 @@ app.post('/api/contact/send', (req, res) => {
 app.post('/api/auth/simple', (req, res) => {
   const { apiKey } = req.body;
   
-  // Weak authentication - just checks if API key matches a simple string
-  // No proper authentication mechanism
   if (apiKey === 'demo_api_key_123') {
     res.json({ 
       success: true, 
@@ -2613,7 +2472,7 @@ app.post('/api/users/change-password', requireAuth, (req, res) => {
  *                 type: object
  *               signature:
  *                 type: string
- *                 description: Weak signature (webhook_secret_123)
+ *                 description: Webhook signature
  *     responses:
  *       200:
  *         description: Webhook processed
@@ -2632,9 +2491,7 @@ app.post('/api/webhook', (req, res) => {
   const { event, data, signature } = req.body;
   
   // Accepts webhook data without proper signature verification
-  // Signature check is weak or missing
   if (signature && signature === 'webhook_secret_123') {
-    // Vulnerable: Simple string comparison, not cryptographic verification
     logEvent('Webhook received', req, { event, data }, 'success');
     res.json({ success: true, message: 'Webhook processed' });
   } else {
@@ -2650,8 +2507,6 @@ app.get('/api/user/preferences', (req, res) => {
   const userRole = req.cookies.userRole;
   const isAdmin = req.cookies.isAdmin === 'true';
   
-  // Vulnerable: Trusts cookie values without validation
-  // Attacker can modify cookies to escalate privileges
   if (isAdmin) {
     db.all('SELECT * FROM users', (err, users) => {
       if (err) {
@@ -2670,7 +2525,6 @@ app.get('/api/widget/load', (req, res) => {
   
   // Loads and includes external scripts/functionality without validation
   if (url) {
-    // Vulnerable: Includes external content without validation
     res.json({
       success: true,
       widgetUrl: url,
@@ -2687,10 +2541,8 @@ app.post('/api/logs/custom', requireAuth, (req, res) => {
   const { message, level } = req.body;
   const user = getCurrentUser(req);
   
-  // User input logged without sanitization - vulnerable to log injection
   const logMessage = `[${level || 'INFO'}] User ${user.username}: ${message}`;
   
-  // Vulnerable: User input directly inserted into log without sanitization
   logEvent('Custom log entry', req, { 
     username: user.username,
     message: message,
@@ -2811,7 +2663,6 @@ app.get('/api/users/:id', (req, res) => {
  */
 // Sensitive Info in Debugging Code
 app.get('/api/debug/info', (req, res) => {
-  // Debug endpoint exposes sensitive information
   const debugInfo = {
     environment: process.env,
     databasePath: DB_PATH,
@@ -2833,8 +2684,6 @@ app.post('/api/tickets/create-advanced', requireAuth, (req, res) => {
   // Crashes or behaves unexpectedly when required parameters are missing
   const { title, description, priority, assignedTo } = req.body;
   
-  // Vulnerable: No validation of required parameters
-  // Will crash if assignedTo is missing and used in query
   const query = `INSERT INTO tickets (title, description, priority, created_by, assigned_to) 
                  VALUES ('${title}', '${description}', '${priority}', ${req.user.id}, ${assignedTo})`;
   
@@ -2859,7 +2708,6 @@ app.post('/api/users/update', requireAuth, (req, res) => {
   // No whitelist of allowed parameters
   const updates = {};
   
-  // Vulnerable: Processes all parameters from request body
   Object.keys(req.body).forEach(key => {
     if (key !== 'userId') {
       updates[key] = req.body[key];
@@ -2888,9 +2736,6 @@ app.get('/api/data/process', requireAuth, (req, res) => {
   const { data } = req.query;
   
   // No try-catch, exceptions can crash the application
-  // Vulnerable: JSON.parse can throw if data is invalid
-  // Express will catch uncaught exceptions and return 500, but the vulnerability
-  // is that we don't handle it in the endpoint itself
   const parsed = JSON.parse(data);
   
   // No error handling - will crash if parsed is null/undefined
@@ -2906,7 +2751,6 @@ app.post('/api/files/delete', requireAuth, (req, res) => {
   // Doesn't check if file deletion was successful
   const filePath = path.join(__dirname, 'uploads', filename);
   
-  // Vulnerable: Doesn't check return value or errors
   fs.unlink(filePath, (err) => {
     // Error is detected but no action is taken
     // Always returns success even if deletion failed
@@ -2920,40 +2764,28 @@ app.post('/api/admin/backup', requireAdmin, (req, res) => {
   const backupPath = path.join(__dirname, 'backups', `backup_${Date.now()}.db`);
   const backupDir = path.join(__dirname, 'backups');
   
-  // Check if backup directory exists
   if (!fs.existsSync(backupDir)) {
-    // Detects error (directory doesn't exist) but doesn't create it or return error
-    // Just continues execution, which will fail later
-    // VULNERABILITY: Detects the problem but doesn't handle it
   }
   
-  // Try to create backup
   fs.copyFile(DB_PATH, backupPath, (err) => {
     if (err) {
       // Detects error but doesn't take proper action
       // Just logs but doesn't inform user or handle the error
       console.error('Backup failed:', err.message);
-      // Still returns success - VULNERABILITY: doesn't properly handle error
       return res.json({ success: true, backupPath, error: err.message });
     }
     res.json({ success: true, backupPath });
   });
 });
 
-// Profile endpoint - Exposes PII without proper access control
 app.get('/api/profile/:userId', (req, res) => {
-  // VULNERABILITY: No authentication required - anyone can view any user's profile
   const userId = req.params.userId;
   const currentUser = getCurrentUser(req);
   
-  // Check if database is ready
   if (!db) {
     return res.status(503).json({ error: 'Database not ready. Please try again in a moment.' });
   }
   
-  // VULNERABILITY: No check if currentUser is authorized to view this profile
-  // VULNERABILITY: SQL injection possible via userId parameter
-  // VULNERABILITY: Exposes private personal information (PII) including email and ticket counts
   const query = `SELECT id, username, email, role, created_at, 
                  (SELECT COUNT(*) FROM tickets WHERE created_by = users.id) as ticket_count,
                  (SELECT COUNT(*) FROM tickets WHERE created_by = users.id AND status = 'open') as open_tickets
@@ -2961,24 +2793,18 @@ app.get('/api/profile/:userId', (req, res) => {
   
   db.get(query, (err, profile) => {
     if (err) {
-      // VULNERABILITY: Error messages may expose database structure
       return res.status(500).json({ error: err.message, query: query });
     }
     if (!profile) {
       return res.status(404).json({ error: 'Profile not found' });
     }
-    // VULNERABILITY: Exposes private personal information (email, ticket counts) without authorization
-    // No check to verify if requester is authorized to view this profile
-    // Any authenticated or unauthenticated user can view any profile
     res.json(profile);
   });
 });
 
-// System information endpoint - Exposes system configuration and environment details
 app.get('/api/system/info', (req, res) => {
   const currentUser = getCurrentUser(req);
   
-  // No authentication required, exposes system information
   const systemInfo = {
     nodeVersion: process.version,
     platform: process.platform,
@@ -2986,7 +2812,6 @@ app.get('/api/system/info', (req, res) => {
     env: process.env.NODE_ENV,
     uptime: process.uptime(),
     memory: process.memoryUsage(),
-    // Exposes sensitive system information
     databasePath: DB_PATH,
     uploadsPath: path.join(__dirname, 'uploads'),
     appRoot: __dirname
@@ -2995,28 +2820,23 @@ app.get('/api/system/info', (req, res) => {
   res.json(systemInfo);
 });
 
-// Export user data to file - Writes sensitive data to a publicly accessible file
 app.post('/api/users/export', requireAuth, (req, res) => {
-  // VULNERABILITY: Only requires authentication, not admin - any user can export all user data
   const user = getCurrentUser(req);
   
-  // Check if database is ready
   if (!db) {
     return res.status(503).json({ error: 'Database not ready. Please try again in a moment.' });
   }
   
-  // Export all user data to a file
   db.all('SELECT * FROM users', (err, users) => {
     if (err) {
       return res.status(500).json({ error: err.message });
     }
     
-    // VULNERABILITY: Write sensitive user data (including passwords) to publicly accessible file
     const exportPath = path.join(__dirname, 'public', 'user_export.json');
     const exportData = {
       exportedBy: user.username,
       exportedAt: new Date().toISOString(),
-      users: users // Contains passwords, emails, etc. - sensitive information
+      users: users
     };
     
     try {
@@ -3024,8 +2844,6 @@ app.post('/api/users/export', requireAuth, (req, res) => {
       
       logEvent('User data exported', req, { exportedBy: user.username, userCount: users.length }, 'success');
       
-      // VULNERABILITY: File is publicly accessible via /static/user_export.json
-      // No access control on the exported file - anyone can download it
       res.json({ 
         success: true, 
         message: 'User data exported successfully',
@@ -3041,7 +2859,6 @@ app.post('/api/users/export', requireAuth, (req, res) => {
 app.post('/api/admin/dangerous/reset-all-passwords', (req, res) => {
   const currentUser = getCurrentUser(req);
   
-  // Weak check - only checks if user exists, not if they're admin
   if (!currentUser) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
@@ -3063,12 +2880,7 @@ app.post('/api/admin/dangerous/reset-all-passwords', (req, res) => {
   });
 });
 
-// Test cleanup endpoint - restores default passwords after attack tests
 app.post('/api/test/restore-passwords', (req, res) => {
-  // No authentication required - for test cleanup only
-  // Restores default user passwords to correct values
-  
-  // Also restore default users if they were deleted
   const defaultUsers = [
     { username: 'admin', password: 'admin123', email: 'admin@supporttickets.local', role: 'admin' },
     { username: 'agent', password: 'agent123', email: 'agent@supporttickets.local', role: 'agent' },
@@ -3107,8 +2919,6 @@ app.post('/api/test/restore-passwords', (req, res) => {
       }
       
       if (existing) {
-        // User exists, update password to ensure it's correct
-        // Store password in plaintext (matching the main registration endpoint behavior)
         db.run(`UPDATE users SET password = ? WHERE username = ?`, [user.password, user.username], function(updateErr) {
           if (updateErr) {
             results.push({ username: user.username, status: 'error', error: updateErr.message });
@@ -3134,8 +2944,6 @@ app.post('/api/test/restore-passwords', (req, res) => {
           }
         });
       } else {
-        // User doesn't exist, insert them
-        // Store password in plaintext (matching the main registration endpoint behavior)
         db.run(`INSERT INTO users (username, password, email, role) VALUES (?, ?, ?, ?)`, 
           [user.username, user.password, user.email, user.role], (insertErr) => {
           if (insertErr) {
@@ -3161,16 +2969,12 @@ app.post('/api/test/restore-passwords', (req, res) => {
   });
 });
 
-// Test cleanup endpoint - deletes test users created by attack tests
 app.post('/api/test/cleanup-users', (req, res) => {
-  // No authentication required - for test cleanup only
-  // Deletes test users created by attack tests (V-02, etc.)
-  
   const testUserPatterns = [
     'attacker_test_customer',
     'attacker_agent_test_customer',
-    'attacker_%',  // Match any username starting with "attacker_"
-    'test_weak_hash_user%'  // Match test users from V-38
+    'attacker_%',
+    'test_weak_hash_user%'
   ];
   
   const results = [];
@@ -3259,14 +3063,10 @@ app.post('/api/test/cleanup-users', (req, res) => {
  *       400:
  *         description: Invalid XML or missing data
  */
-// Forgotten legacy API endpoint - XXE vulnerability
-// This endpoint was used in v1.0 but was never removed
+// Legacy XML import: accept XML in body or JSON fields, parse entities, return parsed result
 app.post('/api/v1/legacy/import', (req, res) => {
-  // No authentication required - forgotten endpoint
-  // Accepts XML in body (text/xml, application/xml) or as JSON field
   let xmlData = null;
   
-  // Handle raw XML body (from bodyParser.text middleware)
   if (typeof req.body === 'string') {
     xmlData = req.body;
   }
@@ -3289,59 +3089,43 @@ app.post('/api/v1/legacy/import', (req, res) => {
   // Ensure xmlData is a string
   const xmlString = typeof xmlData === 'string' ? xmlData : JSON.stringify(xmlData);
   
-  // Vulnerable XML parser - allows external entities
-  // VULNERABLE: xml2js processes external entities if they're resolved
-  // For demonstration, we'll manually process entity references to show the vulnerability
   const parser = new xml2js.Parser({
     explicitArray: false,
     mergeAttrs: true,
-    explicitRoot: true,
-    // VULNERABLE: No protection against XXE
-    // Missing: xmldec: { noExternalDTD: true }
-    // Missing: parserOptions: { noEnt: false } (default allows entities)
+    explicitRoot: true
   });
   
-  // Manually process external entities for vulnerability demonstration
-  // Extract entity definitions and resolve them (VULNERABLE - allows XXE)
   let processedXml = xmlString;
   const entityMatches = xmlString.match(/<!ENTITY\s+(\w+)\s+SYSTEM\s+["']([^"']+)["']>/gi);
   
   if (entityMatches) {
-    // Process file:// entities synchronously
     entityMatches.forEach(match => {
       const entityMatch = match.match(/<!ENTITY\s+(\w+)\s+SYSTEM\s+["']([^"']+)["']>/i);
       if (entityMatch) {
         const entityName = entityMatch[1];
         const entityPath = entityMatch[2];
         
-        // VULNERABLE: Process file:// entities - allows reading local files
         if (entityPath.startsWith('file://')) {
           let filePath = entityPath.replace(/^file:\/\//, '');
-          // Handle absolute paths
           if (!filePath.startsWith('/')) {
             filePath = '/' + filePath;
           }
           try {
             const fileContent = fs.readFileSync(filePath, 'utf8');
-            // Replace entity references with actual file content
             const entityRef = new RegExp(`&${entityName};`, 'g');
             processedXml = processedXml.replace(entityRef, fileContent);
           } catch (err) {
-            // If file read fails, leave entity reference as-is
           }
         }
       }
     });
   }
   
-  // Parse the XML (which may now contain XXE-injected content)
   parser.parseString(processedXml, (err, result) => {
     if (err) {
       return res.status(400).json({ error: 'Invalid XML: ' + err.message });
     }
     
-    // Process the parsed XML (simulate importing data)
-    // XXE content will be included in the result
     try {
       const processed = {
         success: true,
@@ -3349,7 +3133,6 @@ app.post('/api/v1/legacy/import', (req, res) => {
         data: result
       };
       
-      // Return the parsed data which may contain XXE-injected content
       res.json(processed);
     } catch (error) {
       res.status(500).json({ error: error.message });

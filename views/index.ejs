@@ -11,7 +11,6 @@
 <body>
     <%- include('partials/header', { user }) %>
     <div class="container">
-        <!-- DOM-based XSS vulnerability: message div for displayMessage function -->
         <div id="message" style="margin: 1rem 0;"></div>
         <div class="hero">
             <h1>Support Ticket System</h1>
@@ -73,13 +72,12 @@
             });
         }
         
-        // DOM-based XSS vulnerability: display message from URL parameter
-        // V-36: User-controlled input from URL is passed to displayMessage() which uses innerHTML
+        // Show message from URL param msg= in the message div
         window.addEventListener('DOMContentLoaded', function() {
             const urlParams = new URLSearchParams(window.location.search);
             const msg = urlParams.get('msg');
             if (msg && typeof displayMessage === 'function') {
-                displayMessage(msg); // VULNERABLE: msg is written to innerHTML without sanitization
+                displayMessage(msg);
             }
         });
     </script>
