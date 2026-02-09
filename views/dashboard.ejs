@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Dashboard - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { user }) %>
+    <div class="container">
+        <div class="card">
+            <h2>Dashboard</h2>
+            <p>Welcome, <%= user.username %> (<%= user.role %>)</p>
+            <a href="/ticket/create" class="btn">Create New Ticket</a>
+            <a href="/search" class="btn btn-secondary">Search Tickets</a>
+        </div>
+        <div class="card">
+            <h3>Your Tickets</h3>
+            <% if (tickets && tickets.length > 0) { %>
+                <ul class="ticket-list">
+                    <% tickets.forEach(ticket => { %>
+                        <li class="ticket-item">
+                            <h4><a href="/ticket/<%= ticket.id %>"><%= ticket.title %></a></h4>
+                            <p><%= ticket.description %></p>
+                            <div style="margin-top: 0.5rem;">
+                                <span class="badge badge-<%= ticket.status.replace('_', '-') %>"><%= ticket.status %></span>
+                                <span class="badge badge-<%= ticket.priority %>"><%= ticket.priority %></span>
+                                <small style="color: #666;">Created: <%= new Date(ticket.created_at).toLocaleString() %></small>
+                            </div>
+                        </li>
+                    <% }); %>
+                </ul>
+            <% } else { %>
+                <p>No tickets found.</p>
+            <% } %>
+        </div>
+    </div>
+    <%- include('partials/footer', { user }) %>
+</body>
+</html>

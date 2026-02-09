@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>User Management - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { user }) %>
+    <div class="container">
+        <div class="card">
+            <h2>User Management</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% users.forEach(userItem => { %>
+                        <tr>
+                            <td><%= userItem.id %></td>
+                            <td><%= userItem.username %></td>
+                            <td><%= userItem.email %></td>
+                            <td><%= userItem.role %></td>
+                            <td>
+                                <form method="POST" action="/admin/users/<%= userItem.id %>" style="display: inline;">
+                                    <input type="text" name="username" value="<%= userItem.username %>" style="width: 100px;">
+                                    <input type="email" name="email" value="<%= userItem.email %>" style="width: 150px;">
+                                    <select name="role" style="width: 100px;">
+                                        <option value="customer" <%= userItem.role === 'customer' ? 'selected' : '' %>>customer</option>
+                                        <option value="agent" <%= userItem.role === 'agent' ? 'selected' : '' %>>agent</option>
+                                        <option value="admin" <%= userItem.role === 'admin' ? 'selected' : '' %>>admin</option>
+                                    </select>
+                                    <button type="submit" class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <%- include('partials/footer', { user }) %>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "name": "support-ticket-system",
+  "version": "1.0.0",
+  "description": "Internal support ticket management system",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "init-db": "node scripts/init-db.js"
+  },
+  "dependencies": {
+    "axios": "0.21.1",
+    "body-parser": "1.20.4",
+    "cookie-parser": "1.4.7",
+    "ejs": "3.1.10",
+    "express": "4.16.4",
+    "express-session": "1.18.2",
+    "jsonwebtoken": "9.0.2",
+    "multer": "1.4.5-lts.2",
+    "sqlite3": "5.1.7",
+    "swagger-jsdoc": "6.2.8",
+    "swagger-ui-express": "5.0.1",
+    "xml2js": "0.6.2"
+  },
+  "config": {
+    "exposeApiDocs": true
+  },
+  "keywords": [
+    "support",
+    "tickets",
+    "helpdesk"
+  ],
+  "author": "Javan Rasokat",
+  "license": "ISC"
+
+}
+

@@ -1,0 +1,28 @@
+<div id="loginModal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Login</h2>
+            <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="loginError" class="error hidden"></div>
+            <form id="loginForm" method="POST" action="/login">
+                <div class="form-group">
+                    <label for="modal-username">Username</label>
+                    <input type="text" id="modal-username" name="username" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="modal-password">Password</label>
+                    <input type="password" id="modal-password" name="password" required>
+                </div>
+                <input type="hidden" id="modal-redirect" name="redirect" value="">
+                <button type="submit" class="btn btn-full-width">Login</button>
+            </form>
+        </div>
+        <div class="modal-footer">
+            Don't have an account? <a href="/register">Register here</a><br>
+            <a href="/reset-password">Forgot password?</a>
+        </div>
+    </div>
+</div>
+

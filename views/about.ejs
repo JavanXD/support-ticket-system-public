@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>About Us - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+    <style>
+        .about-hero {
+            text-align: center;
+            padding: 4rem 0;
+            background: linear-gradient(135deg, #87AE73 0%, #6B8E5A 100%);
+            color: white;
+            margin: -2rem -2rem 3rem;
+            border-radius: 0 0 20px 20px;
+        }
+        .about-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .about-section {
+            margin: 3rem 0;
+        }
+        .about-section h2 {
+            color: #87AE73;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .value-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .value-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .value-card h3 {
+            color: #87AE73;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header', { user: typeof user !== 'undefined' ? user : null }) %>
+    <div class="container">
+        <div class="about-hero">
+            <h1>About Support Ticket System</h1>
+            <p style="font-size: 1.2rem; opacity: 0.95;">Building the future of customer support, one ticket at a time</p>
+        </div>
+
+        <div class="card">
+            <div class="about-section">
+                <h2>Our Mission</h2>
+                <p style="font-size: 1.1rem; line-height: 1.8; color: #666;">
+                    We believe that exceptional customer support shouldn't be complicated. Our mission is to provide organizations of all sizes with powerful, intuitive tools to manage customer interactions efficiently while maintaining the highest standards of security and environmental responsibility.
+                </p>
+            </div>
+
+            <div class="about-section">
+                <h2>Our Story</h2>
+                <p style="line-height: 1.8; color: #666;">
+                    Founded in 2020, Support Ticket System was born from a simple observation: most support platforms were either too complex for small teams or too expensive for growing businesses. We set out to create a solution that combines enterprise-grade features with simplicity and affordability.
+                </p>
+                <p style="line-height: 1.8; color: #666; margin-top: 1rem;">
+                    Today, we serve thousands of organizations worldwide, from startups to Fortune 500 companies, all while maintaining our commitment to sustainability and environmental responsibility through our 100% renewable energy infrastructure. Fun fact: Our servers are so efficient, they once powered a time machine (results may vary).
+                </p>
+            </div>
+
+            <div class="about-section">
+                <h2>Our Values</h2>
+                <div class="values-grid">
+                    <div class="value-card">
+                        <div class="value-icon">🌱</div>
+                        <h3>Sustainability</h3>
+                        <p>We're committed to minimizing our environmental impact through renewable energy and efficient infrastructure.</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon">🔒</div>
+                        <h3>Security</h3>
+                        <p>Your data security is our top priority. We implement industry-leading security practices.</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon">💡</div>
+                        <h3>Innovation</h3>
+                        <p>We continuously improve our platform based on customer feedback and emerging technologies.</p>
+                    </div>
+                    <div class="value-card">
+                        <div class="value-icon">🤝</div>
+                        <h3>Partnership</h3>
+                        <p>We work closely with our customers to ensure their success and satisfaction.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-section">
+                <h2>Why Choose Us?</h2>
+                <ul style="line-height: 2; color: #666; font-size: 1.05rem;">
+                    <li><strong>Eco-Friendly Infrastructure:</strong> Our servers run on 100% renewable energy in Iceland, reducing carbon footprint by up to 90% compared to traditional data centers.</li>
+                    <li><strong>Self-Hosted Options:</strong> Need complete control? Our self-hosted licenses give you full ownership and deployment flexibility.</li>
+                    <li><strong>Transparent Pricing:</strong> No hidden fees, no surprise charges. What you see is what you pay.</li>
+                    <li><strong>24/7 Support:</strong> Our team is always here to help, whether you're on a starter plan or enterprise.</li>
+                    <li><strong>Regular Updates:</strong> We continuously improve our platform with new features and security updates.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <%- include('partials/footer', { user: typeof user !== 'undefined' ? user : null }) %>
+</body>
+</html>
+

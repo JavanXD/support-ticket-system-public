@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Blog - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+    <style>
+        .blog-hero {
+            text-align: center;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, #87AE73 0%, #6B8E5A 100%);
+            color: white;
+            margin: -2rem -2rem 3rem;
+            border-radius: 0 0 20px 20px;
+        }
+        .blog-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .blog-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .blog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .blog-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #87AE73 0%, #6B8E5A 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+        .blog-content {
+            padding: 1.5rem;
+        }
+        .blog-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+        .blog-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #333;
+        }
+        .blog-title a {
+            color: #333;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .blog-title a:hover {
+            color: #87AE73;
+        }
+        .blog-excerpt {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        .blog-tag {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #87AE73;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header', { user: typeof user !== 'undefined' ? user : null }) %>
+    <div class="container">
+        <div class="blog-hero">
+            <h1>Our Blog</h1>
+            <p>Latest insights, tips, and updates from our team</p>
+        </div>
+
+        <div class="blog-grid">
+            <div class="blog-card">
+                <div class="blog-image">📊</div>
+                <div class="blog-content">
+                    <div class="blog-meta">
+                        <span>March 15, 2024</span>
+                        <span>•</span>
+                        <span>5 min read</span>
+                    </div>
+                    <h3 class="blog-title"><a href="/blog/improving-customer-support">10 Ways to Improve Your Customer Support Response Times</a></h3>
+                    <p class="blog-excerpt">Learn proven strategies to reduce response times and increase customer satisfaction. From automation to team training, discover what works best for your organization.</p>
+                    <div>
+                        <span class="blog-tag">Support</span>
+                        <span class="blog-tag">Best Practices</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="blog-card">
+                <div class="blog-image">🌱</div>
+                <div class="blog-content">
+                    <div class="blog-meta">
+                        <span>March 10, 2024</span>
+                        <span>•</span>
+                        <span>3 min read</span>
+                    </div>
+                    <h3 class="blog-title"><a href="/blog/eco-friendly-hosting">Why We Chose Iceland for Our Data Centers</a></h3>
+                    <p class="blog-excerpt">Discover how hosting our infrastructure in Iceland helps us achieve 100% renewable energy while maintaining excellent performance and reliability for our customers.</p>
+                    <div>
+                        <span class="blog-tag">Sustainability</span>
+                        <span class="blog-tag">Infrastructure</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="blog-card">
+                <div class="blog-image">🔒</div>
+                <div class="blog-content">
+                    <div class="blog-meta">
+                        <span>March 5, 2024</span>
+                        <span>•</span>
+                        <span>7 min read</span>
+                    </div>
+                    <h3 class="blog-title"><a href="/blog/security-best-practices">Security Best Practices for Support Ticket Systems</a></h3>
+                    <p class="blog-excerpt">A comprehensive guide to securing your support infrastructure. Learn about authentication, data encryption, and compliance requirements for handling customer data.</p>
+                    <div>
+                        <span class="blog-tag">Security</span>
+                        <span class="blog-tag">Compliance</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="blog-card">
+                <div class="blog-image">🚀</div>
+                <div class="blog-content">
+                    <div class="blog-meta">
+                        <span>February 28, 2024</span>
+                        <span>•</span>
+                        <span>4 min read</span>
+                    </div>
+                    <h3 class="blog-title"><a href="/blog/self-hosting-guide">Complete Guide to Self-Hosting Support Ticket Systems</a></h3>
+                    <p class="blog-excerpt">Step-by-step instructions for deploying our self-hosted solution. From Docker setup to production deployment, we cover everything you need to know.</p>
+                    <div>
+                        <span class="blog-tag">Self-Hosting</span>
+                        <span class="blog-tag">Deployment</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="blog-card">
+                <div class="blog-image">📈</div>
+                <div class="blog-content">
+                    <div class="blog-meta">
+                        <span>February 20, 2024</span>
+                        <span>•</span>
+                        <span>6 min read</span>
+                    </div>
+                    <h3 class="blog-title"><a href="/blog/measuring-support-success">How to Measure Success in Customer Support</a></h3>
+                    <p class="blog-excerpt">Key metrics every support team should track. Learn about CSAT, first response time, resolution time, and other important KPIs that drive customer satisfaction.</p>
+                    <div>
+                        <span class="blog-tag">Analytics</span>
+                        <span class="blog-tag">Metrics</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="blog-card">
+                <div class="blog-image">💡</div>
+                <div class="blog-content">
+                    <div class="blog-meta">
+                        <span>February 12, 2024</span>
+                        <span>•</span>
+                        <span>5 min read</span>
+                    </div>
+                    <h3 class="blog-title"><a href="/blog/automation-tips">Automation Tips to Scale Your Support Team</a></h3>
+                    <p class="blog-excerpt">Discover how automation can help your support team handle more tickets without increasing headcount. From auto-assignment to canned responses, we share practical tips.</p>
+                    <div>
+                        <span class="blog-tag">Automation</span>
+                        <span class="blog-tag">Efficiency</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <%- include('partials/footer', { user: typeof user !== 'undefined' ? user : null }) %>
+</body>
+</html>
+

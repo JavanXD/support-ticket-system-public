@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Register - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { user: null }) %>
+    <div class="container">
+        <div class="card max-width-400">
+            <h2>Register</h2>
+            <% if (error) { %>
+                <div class="error"><%= error %></div>
+            <% } %>
+            <form method="POST" action="/register">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                    <small>No password requirements - choose any password</small>
+                </div>
+                <button type="submit" class="btn">Register</button>
+            </form>
+            <p class="mt-2">
+                Already have an account? <a href="#" onclick="if(typeof openLoginModal === 'function') { openLoginModal(); } return false;">Login here</a>
+            </p>
+        </div>
+    </div>
+    <%- include('partials/footer', { user: null }) %>
+    <%- include('partials/scripts') %>
+</body>
+</html>

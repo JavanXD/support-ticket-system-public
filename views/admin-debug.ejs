@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Debug Tools - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { user }) %>
+    <div class="container">
+        <div class="card">
+            <h2>Debug Tools</h2>
+            <p>Network diagnostic tools for troubleshooting.</p>
+            
+            <h3>Ping Tool</h3>
+            <form id="pingForm">
+                <div class="form-group">
+                    <label for="host">Host or IP</label>
+                    <input type="text" id="host" name="command" placeholder="example.com or 8.8.8.8" required>
+                </div>
+                <button type="submit" class="btn">Ping</button>
+            </form>
+            <div id="pingResult" style="margin-top: 1rem;"></div>
+            
+            <h3 style="margin-top: 2rem;">URL Preview</h3>
+            <form id="previewForm">
+                <div class="form-group">
+                    <label for="url">URL to Preview</label>
+                    <input type="text" id="url" name="url" placeholder="https://example.com" required>
+                </div>
+                <button type="submit" class="btn">Preview</button>
+            </form>
+            <div id="previewResult" style="margin-top: 1rem;"></div>
+            
+            <!-- Legacy API Endpoints (for backward compatibility) -->
+            <!-- XML Import: POST /api/v1/legacy/import (Content-Type: application/xml) -->
+            <!-- This endpoint accepts XML format for data import operations -->
+        </div>
+    </div>
+    <script>
+        // Legacy API endpoint reference (deprecated, use /api/import instead)
+        const LEGACY_XML_IMPORT_API = '/api/v1/legacy/import';
+        document.getElementById('pingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const result = await fetch('/admin/debug/command', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(formData)
+            });
+            const data = await result.json();
+            document.getElementById('pingResult').innerHTML = '<pre>' + (data.output || data.error) + '</pre>';
+        });
+        
+        document.getElementById('previewForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const result = await fetch('/api/preview-url', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: formData.get('url') })
+            });
+            const data = await result.json();
+            document.getElementById('previewResult').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        });
+    </script>
+    <%- include('partials/footer', { user }) %>
+</body>
+</html>

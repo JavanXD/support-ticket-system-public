@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>FAQ - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+    <style>
+        .faq-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .faq-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .faq-header h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        .faq-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        .faq-filter {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .faq-filter form {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+        .faq-filter .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        .faq-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+        .faq-item {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid #87AE73;
+        }
+        .faq-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .faq-question {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .faq-question::before {
+            content: "Q";
+            background: #87AE73;
+            color: white;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .faq-answer {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            padding-left: 2.5rem;
+        }
+        .faq-category {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #666;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            margin-left: 2.5rem;
+        }
+        .faq-empty {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        .faq-empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header', { user }) %>
+    <div class="container">
+        <div class="faq-container">
+            <div class="faq-header">
+                <h2>Frequently Asked Questions</h2>
+                <p>Find answers to common questions about our support ticket system</p>
+            </div>
+            
+            <div class="faq-filter">
+                <form method="GET" action="/faq">
+                    <div class="form-group">
+                        <label for="category">Filter by Category</label>
+                        <input type="text" id="category" name="category" placeholder="e.g., general, account" value="<%= typeof category !== 'undefined' ? category : '' %>">
+                    </div>
+                    <button type="submit" class="btn">Search</button>
+                    <% if (typeof category !== 'undefined' && category) { %>
+                        <a href="/faq" class="btn btn-secondary">Clear</a>
+                    <% } %>
+                </form>
+            </div>
+            
+            <% if (faqs && faqs.length > 0) { %>
+                <div class="faq-list">
+                    <% faqs.forEach(faq => { %>
+                        <div class="faq-item">
+                            <div class="faq-question"><%= faq.question %></div>
+                            <div class="faq-answer"><%= faq.answer %></div>
+                            <span class="faq-category"><%= faq.category %></span>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <div class="faq-empty">
+                    <div class="faq-empty-icon">❓</div>
+                    <p>No FAQs found.</p>
+                    <% if (typeof category !== 'undefined' && category) { %>
+                        <p style="margin-top: 0.5rem;"><a href="/faq">View all FAQs</a></p>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+    </div>
+    <%- include('partials/footer', { user: typeof user !== 'undefined' ? user : null }) %>
+</body>
+</html>

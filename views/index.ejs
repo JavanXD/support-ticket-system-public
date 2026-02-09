@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { user }) %>
+    <div class="container">
+        <!-- DOM-based XSS vulnerability: message div for displayMessage function -->
+        <div id="message" style="margin: 1rem 0;"></div>
+        <div class="hero">
+            <h1>Support Ticket System</h1>
+            <p>The modern way to manage customer support. Simple, powerful, and eco-friendly.</p>
+            <% if (typeof user === 'undefined' || !user) { %>
+                <p>
+                    <a href="/register" class="btn btn-white mr-1">Get Started Free</a>
+                    <a href="/pricing" class="btn btn-transparent">View Pricing</a>
+                </p>
+            <% } else { %>
+                <p><a href="/dashboard" class="btn btn-white">Go to Dashboard</a></p>
+            <% } %>
+        </div>
+
+        <div class="feature-grid">
+            <div class="card text-center">
+                <div class="feature-icon">🎫</div>
+                <h3>Unlimited Tickets</h3>
+                <p class="text-muted">Create and manage unlimited support tickets with no restrictions.</p>
+            </div>
+            <div class="card text-center">
+                <div class="feature-icon">👥</div>
+                <h3>Team Collaboration</h3>
+                <p class="text-muted">Assign tickets, track workload, and collaborate seamlessly.</p>
+            </div>
+            <div class="card text-center">
+                <div class="feature-icon">🌱</div>
+                <h3>Eco-Friendly</h3>
+                <p class="text-muted">100% renewable energy hosting in Iceland. Zero carbon footprint.</p>
+            </div>
+            <div class="card text-center">
+                <div class="feature-icon">🔒</div>
+                <h3>Secure & Private</h3>
+                <p class="text-muted">Enterprise-grade security with self-hosted options available.</p>
+            </div>
+        </div>
+
+        <div class="card card-centered">
+            <h2>Trusted by Teams Worldwide</h2>
+            <p class="text-muted mb-2">Join thousands of organizations using Support Ticket System to deliver exceptional customer support.</p>
+            <div class="mt-3">
+                <a href="/features" class="btn mr-1">View All Features</a>
+                <a href="/about" class="btn btn-secondary">Learn More</a>
+            </div>
+        </div>
+    </div>
+    <% if (typeof user === 'undefined' || !user) { %>
+        <%- include('partials/login-modal') %>
+    <% } %>
+    <%- include('partials/footer', { user: typeof user !== 'undefined' ? user : null }) %>
+    <%- include('partials/scripts') %>
+    <script>
+        // Open modal if URL parameter is set
+        if (new URLSearchParams(window.location.search).get('openLogin') === 'true') {
+            window.addEventListener('DOMContentLoaded', function() {
+                if (typeof openLoginModal === 'function') {
+                    openLoginModal();
+                }
+            });
+        }
+        
+        // DOM-based XSS vulnerability: display message from URL parameter
+        // V-36: User-controlled input from URL is passed to displayMessage() which uses innerHTML
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const msg = urlParams.get('msg');
+            if (msg && typeof displayMessage === 'function') {
+                displayMessage(msg); // VULNERABLE: msg is written to innerHTML without sanitization
+            }
+        });
+    </script>
+</body>
+</html>

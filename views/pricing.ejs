@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Pricing - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+    <style>
+        .pricing-hero {
+            text-align: center;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, #87AE73 0%, #6B8E5A 100%);
+            color: white;
+            margin: -2rem -2rem 3rem;
+            border-radius: 0 0 20px 20px;
+        }
+        .pricing-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .pricing-hero p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+        .pricing-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .pricing-card.featured {
+            border: 3px solid #87AE73;
+            transform: scale(1.05);
+        }
+        .pricing-card.featured::before {
+            content: 'Most Popular';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #87AE73;
+            color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .pricing-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        .pricing-price {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #87AE73;
+            margin: 1rem 0;
+        }
+        .pricing-period {
+            font-size: 1rem;
+            color: #666;
+            font-weight: normal;
+        }
+        .pricing-description {
+            color: #666;
+            margin-bottom: 2rem;
+            min-height: 3rem;
+        }
+        .pricing-features {
+            list-style: none;
+            padding: 0;
+            margin: 2rem 0;
+        }
+        .pricing-features li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .pricing-features li:last-child {
+            border-bottom: none;
+        }
+        .pricing-features li::before {
+            content: '✓';
+            color: #87AE73;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .pricing-cta {
+            margin-top: 2rem;
+        }
+        .self-hosted-note {
+            background: #f8f9fa;
+            border-left: 4px solid #87AE73;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 3rem 0;
+        }
+        .self-hosted-note h3 {
+            color: #87AE73;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header', { user: typeof user !== 'undefined' ? user : null }) %>
+    <div class="container">
+        <div class="pricing-hero">
+            <h1>Simple, Transparent Pricing</h1>
+            <p>Choose the perfect plan for your team. Self-hosted options available.</p>
+        </div>
+
+        <div class="pricing-grid">
+            <div class="pricing-card">
+                <div class="pricing-name">Starter</div>
+                <div class="pricing-description">Perfect for small teams getting started</div>
+                <div class="pricing-price">$29<span class="pricing-period">/mo</span></div>
+                <ul class="pricing-features">
+                    <li>Up to 5 agents</li>
+                    <li>Unlimited tickets</li>
+                    <li>Email support</li>
+                    <li>Basic reporting</li>
+                    <li>1GB storage</li>
+                </ul>
+                <div class="pricing-cta">
+                    <a href="/register" class="btn" style="width: 100%;">Get Started</a>
+                </div>
+            </div>
+
+            <div class="pricing-card featured">
+                <div class="pricing-name">Professional</div>
+                <div class="pricing-description">For growing teams that need more power</div>
+                <div class="pricing-price">$99<span class="pricing-period">/mo</span></div>
+                <ul class="pricing-features">
+                    <li>Up to 25 agents</li>
+                    <li>Unlimited tickets</li>
+                    <li>Priority support</li>
+                    <li>Advanced reporting</li>
+                    <li>10GB storage</li>
+                    <li>Custom fields</li>
+                    <li>API access</li>
+                </ul>
+                <div class="pricing-cta">
+                    <a href="/register" class="btn" style="width: 100%;">Get Started</a>
+                </div>
+            </div>
+
+            <div class="pricing-card">
+                <div class="pricing-name">Enterprise</div>
+                <div class="pricing-description">For large organizations with complex needs</div>
+                <div class="pricing-price">$299<span class="pricing-period">/mo</span></div>
+                <ul class="pricing-features">
+                    <li>Unlimited agents</li>
+                    <li>Unlimited tickets</li>
+                    <li>24/7 phone support</li>
+                    <li>Custom reporting</li>
+                    <li>100GB storage</li>
+                    <li>All features</li>
+                    <li>Dedicated account manager</li>
+                    <li>SLA guarantee</li>
+                </ul>
+                <div class="pricing-cta">
+                    <a href="/contact" class="btn" style="width: 100%;">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="self-hosted-note">
+            <h3>🌱 Self-Hosted Option</h3>
+            <p>Prefer to host on your own infrastructure? We offer self-hosted licenses starting at <strong>$499 one-time</strong> with 1 year of updates and support included. Perfect for organizations that need complete control over their data and infrastructure.</p>
+            <p style="margin-top: 1rem;"><strong>Self-hosted includes:</strong></p>
+            <ul style="margin-top: 0.5rem;">
+                <li>Full source code access</li>
+                <li>Docker container deployment</li>
+                <li>1 year of updates and security patches</li>
+                <li>Email support</li>
+                <li>Deployment documentation</li>
+                <li>Host on your own servers (including our eco-friendly Iceland data centers)</li>
+            </ul>
+            <p style="margin-top: 1rem;"><a href="/contact" class="btn">Contact Us for Self-Hosted</a></p>
+        </div>
+
+        <div class="card" style="margin-top: 3rem; text-align: center;">
+            <h3>All Plans Include</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+                <div>
+                    <strong>🔒 Security</strong>
+                    <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">Enterprise-grade security features</p>
+                </div>
+                <div>
+                    <strong>📊 Analytics</strong>
+                    <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">Track performance and metrics</p>
+                </div>
+                <div>
+                    <strong>🌍 Global</strong>
+                    <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">99.9% uptime SLA</p>
+                </div>
+                <div>
+                    <strong>🌱 Eco-Friendly</strong>
+                    <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">100% renewable energy hosting</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <%- include('partials/footer', { user: typeof user !== 'undefined' ? user : null }) %>
+</body>
+</html>
+

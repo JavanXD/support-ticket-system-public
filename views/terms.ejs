@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Terms of Service - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+    <style>
+        .legal-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .legal-content h1 {
+            color: #87AE73;
+            margin-bottom: 2rem;
+        }
+        .legal-content h2 {
+            color: #6B8E5A;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+        .legal-content p, .legal-content li {
+            line-height: 1.8;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+        .last-updated {
+            color: #999;
+            font-style: italic;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header', { user: typeof user !== 'undefined' ? user : null }) %>
+    <div class="container">
+        <div class="card legal-content">
+            <h1>Terms of Service</h1>
+            <p class="last-updated">Last Updated: March 1, 2024</p>
+
+            <h2>1. Acceptance of Terms</h2>
+            <p>By accessing and using Support Ticket System ("the Service"), you accept and agree to be bound by the terms and provision of this agreement.</p>
+
+            <h2>2. Use License</h2>
+            <p>Permission is granted to temporarily use the Service for personal or commercial purposes. This is the grant of a license, not a transfer of title, and under this license you may not:</p>
+            <ul>
+                <li>Modify or copy the materials for commercial use without explicit permission</li>
+                <li>Use the materials for any commercial purpose without proper licensing</li>
+                <li>Attempt to reverse engineer or decompile any software component</li>
+                <li>Remove any copyright or other proprietary notations from the materials</li>
+            </ul>
+
+            <h2>3. Service Availability</h2>
+            <p>We strive to maintain 99.9% uptime but do not guarantee uninterrupted access. The Service may be unavailable due to maintenance, updates, or unforeseen circumstances.</p>
+
+            <h2>4. User Accounts</h2>
+            <p>You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account.</p>
+
+            <h2>5. Data and Privacy</h2>
+            <p>Your use of the Service is also governed by our Privacy Policy. Please review our Privacy Policy to understand our practices regarding data collection and use.</p>
+
+            <h2>6. Payment Terms</h2>
+            <p>Subscription fees are billed in advance on a monthly or annual basis. Self-hosted licenses are one-time payments with optional renewal for updates and support.</p>
+
+            <h2>7. Refund Policy</h2>
+            <p>Monthly subscriptions can be cancelled at any time. Refunds are available within 30 days of initial purchase. Self-hosted licenses are non-refundable once deployed.</p>
+
+            <h2>8. Limitation of Liability</h2>
+            <p>In no event shall Support Ticket System or its suppliers be liable for any damages arising out of the use or inability to use the Service.</p>
+
+            <h2>9. Changes to Terms</h2>
+            <p>We reserve the right to modify these terms at any time. Continued use of the Service after changes constitutes acceptance of the new terms.</p>
+
+            <h2>10. Contact Information</h2>
+            <p>For questions about these Terms of Service, please contact us at support@supporttickets.local</p>
+        </div>
+    </div>
+    <%- include('partials/footer', { user: typeof user !== 'undefined' ? user : null }) %>
+</body>
+</html>
+

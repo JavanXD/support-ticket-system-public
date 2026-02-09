@@ -1,0 +1,56 @@
+name: Build Docker image and publish
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      aws_region:
+        description: Target AWS Region
+        default: "eu-west-2"
+        type: string
+      image_tag:
+        description: Docker image tag
+        default: "latest"
+        type: string
+      image_name:
+        description: Docker image name
+        default: "support-ticket-system"
+        type: string
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+
+    - name: Configure AWS Credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-access-key-id: ${{ secrets.AWS_ACCOUNT_ID }}
+        aws-region: ${{ inputs.aws_region || 'eu-west-2' }}
+
+    - name: Login to Amazon ECR
+      id: login-ecr
+      uses: aws-actions/amazon-ecr-login@v2
+
+    - uses: actions/checkout@v3
+
+    - name: Build Image
+      id: build
+      run: make build IMAGE_NAME=${{ inputs.image_name || 'support-ticket-system' }}
+
+    - name: Tag, and push image to Amazon ECR
+      id: build-publish
+      shell: bash
+      env:
+        ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        ECR_REPOSITORY: ${{ inputs.image_name || 'support-ticket-system' }}
+        IMAGE_TAG: ${{ inputs.image_tag || 'latest' }}
+      run: |
+        docker tag "$ECR_REPOSITORY" "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+        docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+        echo "IMAGE $IMAGE_TAG is pushed to $ECR_REGISTRY/$ECR_REPOSITORY"
+        echo "image_tag=$IMAGE_TAG"
+        echo "full_image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+

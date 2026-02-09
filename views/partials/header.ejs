@@ -1,0 +1,29 @@
+<div class="header">
+    <h1><a href="/">Support Ticket System</a></h1>
+    <nav>
+        <% if (typeof user !== 'undefined' && user) { %>
+            <a href="/dashboard">Dashboard</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/admin/users">Users</a>
+                <a href="/admin/logs">Logs</a>
+                <a href="/admin/debug">Debug</a>
+            <% } %>
+            <a href="/faq">FAQ</a>
+            <a href="/logout">Logout (<%= user.username %>)</a>
+        <% } else { %>
+            <a href="/">Home</a>
+            <a href="/features">Features</a>
+            <a href="/pricing">Pricing</a>
+            <a href="/blog">Blog</a>
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
+            <a href="/faq">FAQ</a>
+            <a href="#" onclick="openLoginModal(); return false;">Login</a>
+            <a href="/register">Register</a>
+        <% } %>
+    </nav>
+</div>
+<% if (typeof user === 'undefined' || !user) { %>
+    <%- include('login-modal') %>
+<% } %>
+

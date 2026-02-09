@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>System Logs - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+    <style>
+        .log-details {
+            font-size: 0.65rem;
+            background: #f5f5f5;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            max-width: 400px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        .pagination-info {
+            margin: 0 1rem;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+        .pagination a, .pagination span {
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #2d3748;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+        .pagination a:hover {
+            background: #87AE73;
+            color: white;
+            border-color: #87AE73;
+            transform: translateY(-1px);
+        }
+        .pagination .current {
+            background: #87AE73;
+            color: white;
+            border-color: #87AE73;
+            font-weight: 600;
+        }
+        .pagination .disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header', { user }) %>
+    <div class="container">
+        <div class="card">
+            <h2>System Logs</h2>
+            <% if (typeof totalLogs !== 'undefined') { %>
+                <p style="color: #4a5568; margin-bottom: 1rem;">Showing <%= logs.length %> of <%= totalLogs %> total entries</p>
+            <% } %>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Action</th>
+                        <th>User</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (logs.length === 0) { %>
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 2rem; color: #718096;">No logs found</td>
+                        </tr>
+                    <% } else { %>
+                        <% logs.forEach(log => { %>
+                            <tr>
+                                <td><%= log.timestamp %></td>
+                                <td><%= log.action %></td>
+                                <td><%= log.user %></td>
+                                <td>
+                                    <div class="log-details"><%= JSON.stringify(log, null, 2) %></div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    <% } %>
+                </tbody>
+            </table>
+            <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+                <div class="pagination">
+                    <% if (currentPage > 1) { %>
+                        <a href="/admin/logs?page=1<%= typeof user !== 'undefined' && user && user.role !== 'admin' ? '&admin=true' : '' %>">&laquo; First</a>
+                        <a href="/admin/logs?page=<%= currentPage - 1 %><%= typeof user !== 'undefined' && user && user.role !== 'admin' ? '&admin=true' : '' %>">&lsaquo; Prev</a>
+                    <% } else { %>
+                        <span class="disabled">&laquo; First</span>
+                        <span class="disabled">&lsaquo; Prev</span>
+                    <% } %>
+                    
+                    <span class="pagination-info">Page <%= currentPage %> of <%= totalPages %></span>
+                    
+                    <% if (currentPage < totalPages) { %>
+                        <a href="/admin/logs?page=<%= currentPage + 1 %><%= typeof user !== 'undefined' && user && user.role !== 'admin' ? '&admin=true' : '' %>">Next &rsaquo;</a>
+                        <a href="/admin/logs?page=<%= totalPages %><%= typeof user !== 'undefined' && user && user.role !== 'admin' ? '&admin=true' : '' %>">Last &raquo;</a>
+                    <% } else { %>
+                        <span class="disabled">Next &rsaquo;</span>
+                        <span class="disabled">Last &raquo;</span>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+    </div>
+    <%- include('partials/footer', { user }) %>
+</body>
+</html>

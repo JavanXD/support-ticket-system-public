@@ -1,0 +1,64 @@
+# Dependencies
+node_modules/
+venv/
+attack-tests/venv/
+
+# Database files and backups
+data/
+backups/
+*.db
+*.db.backup
+backup*.db
+*.backup
+backup*.zip
+
+# Uploads and user-generated content
+uploads/
+public/backup.zip
+public/user_export.json
+
+# Logs
+logs/
+*.log
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+!*.example.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Test results
+results/
+attack-tests/results/
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+

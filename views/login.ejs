@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Login - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { user: null }) %>
+    <%- include('partials/login-modal') %>
+    <div class="container">
+        <div class="card max-width-400">
+            <h2>Login</h2>
+            <% if (error) { %>
+                <div class="error"><%= error %></div>
+            <% } %>
+            <form method="POST" action="/login<%= redirect ? '?redirect=' + encodeURIComponent(redirect) : '' %>">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <% if (redirect) { %>
+                    <input type="hidden" name="redirect" value="<%= redirect %>">
+                <% } %>
+                <button type="submit" class="btn">Login</button>
+            </form>
+            <p class="mt-2">
+                Don't have an account? <a href="/register">Register here</a><br>
+                <a href="/reset-password">Forgot password?</a>
+            </p>
+        </div>
+    </div>
+    <%- include('partials/footer', { user: null }) %>
+    <%- include('partials/scripts') %>
+    <script>
+        // Auto-open modal if accessed directly
+        window.addEventListener('DOMContentLoaded', function() {
+            <% if (error) { %>
+                if (typeof openLoginModal === 'function') {
+                    openLoginModal('<%= redirect || "" %>');
+                }
+            <% } else { %>
+                // Redirect to home and open modal
+                window.location.href = '/?openLogin=true';
+            <% } %>
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Features - Support Ticket System</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <%- include('partials/styles') %>
+    <style>
+        .features-hero {
+            text-align: center;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, #87AE73 0%, #6B8E5A 100%);
+            color: white;
+            margin: -2rem -2rem 3rem;
+            border-radius: 0 0 20px 20px;
+        }
+        .features-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .feature-category {
+            margin: 3rem 0;
+        }
+        .feature-category h2 {
+            color: #87AE73;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            text-align: center;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .feature-item {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .feature-item:hover {
+            transform: translateY(-5px);
+        }
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .feature-item h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .feature-item p {
+            color: #666;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/header', { user: typeof user !== 'undefined' ? user : null }) %>
+    <div class="container">
+        <div class="features-hero">
+            <h1>Powerful Features for Modern Support Teams</h1>
+            <p style="font-size: 1.2rem; opacity: 0.95;">Everything you need to deliver exceptional customer support</p>
+        </div>
+
+        <div class="feature-category">
+            <h2>Ticket Management</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">🎫</div>
+                    <h3>Unlimited Tickets</h3>
+                    <p>Create and manage unlimited support tickets with no restrictions. Organize by priority, status, and custom fields.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🏷️</div>
+                    <h3>Smart Categorization</h3>
+                    <p>Organize tickets with custom tags, categories, and priorities. Filter and search instantly to find what you need.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📎</div>
+                    <h3>File Attachments</h3>
+                    <p>Attach files, screenshots, and documents to tickets. Support for all common file types with secure storage.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">💬</div>
+                    <h3>Rich Comments</h3>
+                    <p>Add comments, notes, and internal communications. Keep the entire conversation history in one place.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="feature-category">
+            <h2>Team Collaboration</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">👥</div>
+                    <h3>Multi-Agent Support</h3>
+                    <p>Assign tickets to agents, track workload, and ensure balanced distribution. Support for teams of any size.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🔔</div>
+                    <h3>Real-Time Notifications</h3>
+                    <p>Get instant notifications for new tickets, assignments, and updates. Never miss an important customer request.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <h3>Performance Analytics</h3>
+                    <p>Track response times, resolution rates, and agent performance. Make data-driven decisions to improve support.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Advanced Search</h3>
+                    <p>Powerful search functionality to find tickets instantly. Search by content, metadata, dates, and more.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="feature-category">
+            <h2>Security & Compliance</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Enterprise Security</h3>
+                    <p>Bank-level encryption, secure authentication, and compliance with industry standards including GDPR and SOC 2.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">👤</div>
+                    <h3>Role-Based Access</h3>
+                    <p>Granular permissions and role management. Control who can see and modify what, ensuring data privacy.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📝</div>
+                    <h3>Audit Logs</h3>
+                    <p>Complete audit trail of all actions. Track changes, access, and modifications for compliance and security.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🌍</div>
+                    <h3>Data Residency</h3>
+                    <p>Choose where your data is stored. Self-hosted options available for complete data control and compliance.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="feature-category">
+            <h2>Integration & Automation</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">🔌</div>
+                    <h3>REST API</h3>
+                    <p>Comprehensive REST API for integrations. Connect with your existing tools and build custom workflows.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">⚙️</div>
+                    <h3>Automation Rules</h3>
+                    <p>Automate ticket routing, assignment, and responses. Save time and ensure consistent service quality.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📧</div>
+                    <h3>Email Integration</h3>
+                    <p>Create tickets from emails automatically. Reply to customers directly from the platform.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🐳</div>
+                    <h3>Docker Deployment</h3>
+                    <p>Self-hosted customers get Docker containers for easy deployment. Get up and running in minutes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <%- include('partials/footer', { user: typeof user !== 'undefined' ? user : null }) %>
+</body>
+</html>
+
